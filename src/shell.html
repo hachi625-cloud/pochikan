@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ポチッと漢字</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Reggae+One&display=swap');
+:root{
+  --paper:#FBF7EE; --paper-deep:#F3EDDE; --ink:#2B2B33; --ink-soft:#6B6B76;
+  --shu:#D9432F; --shu-deep:#B53322; --shu-pale:#FBE9E5;
+  --green:#1D7A5F; --green-deep:#155C47; --green-pale:#E4F2EC;
+  --blue:#2456A6; --blue-deep:#1A4080; --blue-pale:#E7EEFA;
+  --purple:#6A1B9A; --crimson:#C62828;
+  --okuri:#A8A8B0; --line:#D9CFBB;
+  --kyokasho:"YuKyokasho","YuKyokasho Yoko","Hiragino Mincho ProN","Yu Mincho",serif;
+  --maru:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{
+  font-family:var(--maru); background:var(--paper); color:var(--ink);
+  background-image:repeating-linear-gradient(0deg,transparent 0 31px,rgba(43,43,51,.035) 31px 32px);
+  min-height:100dvh; display:flex; flex-direction:column;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+button:focus-visible{outline:3px solid var(--shu);outline-offset:2px}
+.screen{display:none;flex:1;flex-direction:column;width:100%;max-width:760px;margin:0 auto;padding:16px}
+.screen.active{display:flex}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== ホーム ===== */
+.home-head{text-align:center;padding:28px 0 10px}
+.home-eyebrow{font-size:13px;letter-spacing:.25em;color:var(--ink-soft)}
+.home-title{font-family:'Reggae One',var(--kyokasho);font-size:clamp(40px,9vw,58px);font-weight:400;letter-spacing:.06em;margin:6px 0 2px}
+.home-title .shu{color:var(--shu)}
+.home-sub{font-size:13px;color:var(--ink-soft)}
+.section-label{display:flex;align-items:center;gap:10px;margin:26px 0 12px;font-size:14px;font-weight:700;color:var(--ink-soft);letter-spacing:.12em}
+.section-label::before,.section-label::after{content:"";flex:1;height:1px;background:var(--line)}
+.grade-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grade-btn{
+  background:#fff;border:1.5px solid var(--line);border-radius:14px;
+  padding:16px 6px 13px;text-align:center;transition:transform .12s,box-shadow .12s;
+  box-shadow:0 2px 0 rgba(43,43,51,.06);
+}
+.grade-btn:active{transform:translateY(2px);box-shadow:none}
+.grade-num{font-family:var(--kyokasho);font-size:30px;font-weight:700;line-height:1}
+.grade-vol{font-size:12px;color:var(--ink-soft);margin-top:4px}
+.grade-count{font-size:11px;color:var(--shu);margin-top:5px;font-weight:700}
+.home-foot{text-align:center;font-size:11px;color:var(--ink-soft);padding:26px 0 8px}
+
+/* ===== モード選択 ===== */
+.top-bar{display:flex;align-items:center;gap:8px;padding:4px 0 14px}
+.back-btn{font-size:14px;font-weight:700;color:var(--ink-soft);padding:8px 12px;border-radius:10px;background:rgba(43,43,51,.05)}
+.top-title{font-size:16px;font-weight:700}
+.mode-card{
+  display:flex;align-items:center;gap:16px;width:100%;
+  border-radius:18px;padding:20px 18px;margin-bottom:14px;color:#fff;text-align:left;
+  box-shadow:0 4px 0 rgba(0,0,0,.18);transition:transform .12s,box-shadow .12s;
+}
+.mode-card:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.mode-card.green{background:linear-gradient(135deg,var(--green),var(--green-deep))}
+.mode-card.blue{background:linear-gradient(135deg,var(--blue),var(--blue-deep))}
+.mode-glyph{
+  font-family:var(--kyokasho);font-size:30px;font-weight:700;flex:none;
+  width:64px;height:64px;border-radius:14px;background:rgba(255,255,255,.16);
+  display:flex;align-items:center;justify-content:center;letter-spacing:0;
+}
+.mode-name{font-size:20px;font-weight:700;letter-spacing:.04em}
+.mode-desc{font-size:12.5px;opacity:.85;margin-top:4px}
+.opt-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 18px}
+.seg{display:flex;background:#fff;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{padding:10px 16px;font-size:14px;font-weight:700;color:var(--ink-soft)}
+.seg button.on{background:var(--ink);color:#fff}
+.unit-select{
+  flex:1;min-width:160px;font-family:inherit;font-size:14px;font-weight:700;color:var(--ink);
+  padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;
+}
+.mode-card{position:relative}
+.mode-card.selected{outline:4px solid var(--shu);outline-offset:2px}
+.mode-card .pick-flag{
+  position:absolute;top:10px;right:12px;font-size:12px;font-weight:800;
+  background:rgba(255,255,255,.9);color:var(--shu);border-radius:99px;padding:3px 10px;display:none;
+}
+.mode-card.selected .pick-flag{display:block}
+.start-chips{display:flex;flex-wrap:wrap;gap:8px}
+.start-chip{
+  background:#fff;border:1.5px solid var(--line);border-radius:12px;
+  padding:11px 15px;font-size:14px;font-weight:700;color:var(--ink);
+  box-shadow:0 2px 0 rgba(43,43,51,.06);transition:transform .1s;
+}
+.start-chip:active{transform:translateY(2px);box-shadow:none}
+.start-chip.all{background:var(--ink);color:#fff;border-color:var(--ink)}
+.start-chip .sub{font-size:11px;color:var(--ink-soft);font-weight:700;margin-left:3px}
+.start-chip.all .sub{color:rgba(255,255,255,.7)}
+.start-hint{font-size:12px;color:var(--ink-soft);margin-top:10px;font-weight:600}
+.resume-box{
+  margin-top:16px;background:var(--shu-pale);border:1.5px solid var(--shu);border-radius:14px;
+  padding:14px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+}
+.resume-info{font-size:13.5px;font-weight:700;color:var(--shu-deep);flex:1;min-width:140px;line-height:1.5}
+.resume-btn{
+  background:var(--shu);color:#fff;font-size:15px;font-weight:800;border-radius:12px;
+  padding:12px 20px;box-shadow:0 3px 0 var(--shu-deep);transition:transform .1s,box-shadow .1s;
+}
+.resume-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--shu-deep)}
+
+/* ===== クイズ ===== */
+.quiz-head{display:flex;align-items:center;gap:10px;padding:2px 0 10px}
+.q-progress-num{font-size:14px;font-weight:700;color:var(--ink-soft);margin-left:auto;font-variant-numeric:tabular-nums}
+.progress-rail{height:8px;border-radius:99px;background:rgba(43,43,51,.08);overflow:hidden;margin-bottom:14px}
+.progress-fill{height:100%;width:0%;border-radius:99px;background:var(--shu);transition:width .25s}
+.unit-tag{
+  display:inline-block;font-size:12.5px;font-weight:700;color:var(--ink-soft);
+  background:#fff;border:1.5px solid var(--line);border-radius:99px;padding:5px 14px;margin:0 auto 12px;
+}
+.q-stage{display:flex;flex-direction:column;align-items:center;flex:1;min-height:0}
+.q-ask{font-size:15px;font-weight:700;color:var(--ink-soft);margin-bottom:14px}
+.masu{
+  position:relative;background:#fff;border:2.5px solid var(--ink);border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:4px 4px 0 rgba(43,43,51,.12);
+}
+.masu::before,.masu::after{content:"";position:absolute;background-image:linear-gradient(to right,rgba(217,67,47,.35) 60%,transparent 0);background-size:10px 1.5px}
+.masu::before{left:6%;right:6%;top:50%;height:1.5px;background-repeat:repeat-x}
+.masu::after{top:6%;bottom:6%;left:50%;width:1.5px;background-image:linear-gradient(to bottom,rgba(217,67,47,.35) 60%,transparent 0);background-size:1.5px 10px;background-repeat:repeat-y}
+.masu-kanji{width:min(46vw,220px);height:min(46vw,220px)}
+.masu-kanji .masu-text{font-size:min(30vw,140px)}
+.masu-yomi{min-width:min(80vw,460px);max-width:100%;height:min(36vw,170px);padding:0 26px}
+.masu-yomi .masu-text{font-size:clamp(34px,9vw,64px);white-space:nowrap}
+.masu-text{font-family:var(--kyokasho);font-weight:700;line-height:1;position:relative;z-index:1}
+.masu-text .okuri{color:var(--okuri)}
+.okuri-note{font-size:11.5px;color:var(--ink-soft);margin-top:10px}
+.okuri-note b{color:var(--blue);font-weight:700}
+.tap-note{font-size:13px;font-weight:700;margin:16px 0 12px}
+.mode-kanji .tap-note{color:var(--green)}
+.mode-hira .tap-note{color:var(--blue)}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;margin-top:auto;padding-bottom:8px}
+.choice{
+  border-radius:16px;color:#fff;padding:14px 8px 16px;min-height:104px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  box-shadow:0 4px 0 rgba(0,0,0,.2);transition:transform .1s,box-shadow .1s,opacity .2s;
+}
+.choice:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
+.choice .num{font-size:13px;font-weight:700;opacity:.85;border-bottom:1.5px solid rgba(255,255,255,.5);padding:0 6px 2px}
+.choice .lab{font-weight:700;line-height:1.25;word-break:keep-all;overflow-wrap:anywhere}
+.choice.c0{background:var(--green)} .choice.c1{background:var(--blue)} .choice.c2{background:var(--crimson)}
+.mode-hira .choice.c0{background:var(--blue)} .mode-hira .choice.c1{background:var(--purple)} .mode-hira .choice.c2{background:var(--crimson)}
+.mode-hira .choice .lab{font-family:var(--kyokasho);font-size:clamp(34px,9vw,52px)}
+.mode-kanji .choice .lab{font-size:clamp(14px,3.6vw,19px)}
+.choices.locked .choice{pointer-events:none}
+.choices.locked .choice.dim{opacity:.35}
+
+/* ===== 判定オーバーレイ ===== */
+.overlay{
+  position:fixed;inset:0;display:none;align-items:flex-end;justify-content:center;
+  background:rgba(43,43,51,.35);z-index:50;padding:14px;
+}
+.overlay.show{display:flex}
+.result-card{
+  width:100%;max-width:680px;background:var(--paper);border-radius:22px 22px 16px 16px;
+  padding:20px 20px calc(16px + env(safe-area-inset-bottom));
+  box-shadow:0 -8px 30px rgba(0,0,0,.25);animation:pop .22s ease-out;
+}
+@keyframes pop{from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1}}
+.verdict{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.mark{flex:none;width:64px;height:64px}
+.verdict-word{font-size:26px;font-weight:800;letter-spacing:.05em}
+.result-card.ok .verdict-word{color:var(--shu)}
+.result-card.ng .verdict-word{color:var(--ink)}
+.answer-box{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;gap:16px;align-items:center}
+.answer-kanji{font-family:var(--kyokasho);font-size:54px;font-weight:700;line-height:1;flex:none}
+.answer-meta{min-width:0}
+.answer-yomi{font-size:18px;font-weight:700}
+.answer-yomi .okuri{color:var(--okuri)}
+.answer-imi{font-size:13px;color:var(--ink-soft);margin-top:5px}
+.answer-imi b{color:var(--shu);font-weight:700}
+.result-actions{display:flex;gap:10px;margin-top:16px}
+.act-btn{
+  flex:1;border-radius:14px;padding:15px 10px;font-size:16px;font-weight:800;color:#fff;
+  box-shadow:0 4px 0 rgba(0,0,0,.2);transition:transform .1s,box-shadow .1s;
+}
+.act-btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
+.act-btn.retry{background:var(--shu)}
+.act-btn.next{background:var(--ink)}
+.result-card.ok .act-btn.next{background:var(--shu)}
+
+/* ===== けっか ===== */
+.end-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding-bottom:20px}
+.hanamaru{width:150px;height:150px;margin-bottom:4px}
+.end-title{font-family:var(--kyokasho);font-size:34px;font-weight:700;letter-spacing:.06em}
+.end-score{font-size:18px;font-weight:700;color:var(--ink-soft)}
+.end-score b{color:var(--shu);font-size:30px;font-variant-numeric:tabular-nums}
+.end-msg{font-size:14px;color:var(--ink-soft);margin-top:2px}
+.end-actions{display:flex;flex-direction:column;gap:10px;width:100%;max-width:420px;margin-top:22px}
+.end-actions .act-btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line);box-shadow:0 3px 0 rgba(43,43,51,.08)}
+</style>
+</head>
+<body>
+
+<!-- ホーム：学年選択 -->
+<section class="screen active" id="scr-home">
+  <div class="home-head">
+    <div class="home-eyebrow">みつむらとしょ きょうかしょ じゅんきょ</div>
+    <h1 class="home-title">ポチッと<span class="shu">漢字</span></h1>
+    <div class="home-sub">光村図書「この本でならう かん字」より</div>
+  </div>
+  <div class="section-label">がくねんを えらぼう</div>
+  <div class="grade-grid" id="grade-grid"></div>
+  <div class="home-foot">タップして こたえよう ／ ぜんもん せいかいで 花まる！</div>
+</section>
+
+<!-- モード選択 -->
+<section class="screen" id="scr-mode">
+  <div class="top-bar">
+    <button class="back-btn" data-back="home">◀ もどる</button>
+    <div class="top-title" id="mode-grade-title"></div>
+  </div>
+  <div class="section-label">クイズの しゅるい</div>
+  <button class="mode-card green" data-mode="kanji" id="mc-kanji">
+    <span class="pick-flag">えらび中</span>
+    <span class="mode-glyph">読</span>
+    <span><span class="mode-name">漢字 → よみかた</span>
+    <div class="mode-desc">漢字を見て、ただしい よみかたを えらぶ</div></span>
+  </button>
+  <button class="mode-card blue" data-mode="hira" id="mc-hira">
+    <span class="pick-flag">えらび中</span>
+    <span class="mode-glyph">字</span>
+    <span><span class="mode-name">ひらがな → 漢字</span>
+    <div class="mode-desc">よみかたを見て、ただしい 漢字を えらぶ</div></span>
+  </button>
+  <div class="section-label">じゅんばん と はんい</div>
+  <div class="opt-row">
+    <div class="seg" id="order-seg">
+      <button data-order="seq" class="on">じゅんばん</button>
+      <button data-order="shuffle">シャッフル</button>
+    </div>
+    <select class="unit-select" id="unit-select"></select>
+  </div>
+  <div class="section-label">どこから はじめる？</div>
+  <div class="start-chips" id="start-chips"></div>
+  <div class="resume-box" id="resume-box" hidden>
+    <div class="resume-info" id="resume-info"></div>
+    <button class="resume-btn" id="btn-resume">▶ つづきから</button>
+  </div>
+</section>
+
+<!-- クイズ -->
+<section class="screen" id="scr-quiz">
+  <div class="quiz-head">
+    <button class="back-btn" data-back="mode">◀ やめる</button>
+    <div class="q-progress-num" id="q-num"></div>
+  </div>
+  <div class="progress-rail"><div class="progress-fill" id="q-bar"></div></div>
+  <div class="q-stage">
+    <div class="unit-tag" id="q-unit"></div>
+    <div class="q-ask" id="q-ask"></div>
+    <div class="masu" id="q-masu"><div class="masu-text" id="q-text"></div></div>
+    <div class="okuri-note" id="okuri-note" hidden><b>青</b>＝漢字のよみ／<span style="color:var(--okuri)">グレー</span>＝おくりがな</div>
+    <div class="tap-note">👆 こたえの ボタンを タップしよう</div>
+    <div class="choices" id="choices"></div>
+  </div>
+</section>
+
+<!-- 判定オーバーレイ -->
+<div class="overlay" id="overlay">
+  <div class="result-card" id="result-card">
+    <div class="verdict">
+      <svg class="mark" id="mark-ok" viewBox="0 0 64 64" hidden><circle cx="32" cy="32" r="24" fill="none" stroke="#D9432F" stroke-width="9"/></svg>
+      <svg class="mark" id="mark-ng" viewBox="0 0 64 64" hidden><path d="M14 14 L50 50 M50 14 L14 50" stroke="#D9432F" stroke-width="9" stroke-linecap="round"/></svg>
+      <div class="verdict-word" id="verdict-word"></div>
+    </div>
+    <div class="answer-box">
+      <div class="answer-kanji" id="ans-kanji"></div>
+      <div class="answer-meta">
+        <div class="answer-yomi" id="ans-yomi"></div>
+        <div class="answer-imi" id="ans-imi"></div>
+      </div>
+    </div>
+    <div class="result-actions">
+      <button class="act-btn retry" id="btn-retry" hidden>🔁 もういちど</button>
+      <button class="act-btn next" id="btn-next">つぎへ ▶</button>
+    </div>
+  </div>
+</div>
+
+<!-- けっか -->
+<section class="screen" id="scr-end">
+  <div class="end-wrap">
+    <svg class="hanamaru" id="hanamaru" viewBox="0 0 120 120" hidden>
+      <g fill="none" stroke="#D9432F" stroke-width="7" stroke-linecap="round">
+        <path d="M60 14 C 92 14, 106 38, 106 60 C 106 88, 84 106, 60 106 C 36 106, 16 88, 16 62 C 16 40, 32 26, 52 26 C 72 26, 84 40, 84 58 C 84 76, 70 86, 56 86 C 44 86, 36 76, 36 66"/>
+        <path d="M60 6 q 4 -6 8 0" opacity="0"/>
+      </g>
+      <g fill="#D9432F">
+        <circle cx="60" cy="9" r="4.5"/><circle cx="98" cy="26" r="4.5"/><circle cx="113" cy="62" r="4.5"/>
+        <circle cx="96" cy="98" r="4.5"/><circle cx="60" cy="113" r="4.5"/><circle cx="24" cy="98" r="4.5"/>
+        <circle cx="8" cy="62" r="4.5"/><circle cx="22" cy="26" r="4.5"/>
+      </g>
+    </svg>
+    <div class="end-title" id="end-title"></div>
+    <div class="end-score" id="end-score"></div>
+    <div class="end-msg" id="end-msg"></div>
+    <div class="end-actions">
+      <button class="act-btn retry" id="btn-wrong-only" hidden>まちがえた もんだいだけ もういちど</button>
+      <button class="act-btn next" id="btn-again">さいしょから もういちど</button>
+      <button class="act-btn ghost" id="btn-home">がくねんを えらびなおす</button>
+    </div>
+  </div>
+</section>
+
+<script src="kanji-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
