@@ -168,15 +168,24 @@ function shareReading(a, b){
   return false;
 }
 
+// 選択肢に出すよみは先頭の3つまで（読みが多い漢字だけ答えが長く見えて当てやすくなるのを防ぐ）。
+// 答え合わせの画面では、すべてのよみを出す。
+function shortY(y){ return (y || '').split(/[・･]/).slice(0, 3).join('・'); }
+
 function makeChoices(item){
   const pool = S.book.items;
   // 2つのダミーを選ぶ。fnStrict で足りなければ fnLoose で補う。
-  function pick(fnStrict, fnLoose){
-    let o = shuffle(pool.filter(fnStrict)).slice(0, 2);
-    if(o.length < 2){
-      const more = shuffle(pool.filter(k => fnLoose(k) && !o.includes(k)));
-      o = o.concat(more).slice(0, 2);
-    }
+  // 同じ見た目（ラベル）のダミーが2つ並ばないように、keyFn が同じものは重複させない。
+  function pick(fnStrict, fnLoose, keyFn){
+    const take = (list, o) => {
+      for(const k of shuffle(list)){
+        if(o.length >= 2) break;
+        if(!o.some(x => keyFn(x) === keyFn(k))) o.push(k);
+      }
+      return o;
+    };
+    let o = take(pool.filter(fnStrict), []);
+    if(o.length < 2) o = take(pool.filter(k => fnLoose(k) && !o.includes(k)), o);
     return o;
   }
   if(S.mode === 'kanji'){
@@ -184,10 +193,11 @@ function makeChoices(item){
     const others = pick(
       k => k.k !== item.k && !shareReading(k, item),
       k => k.k !== item.k && k.y !== item.y,
+      k => shortY(k.y),
     );
     return shuffle([
-      {label: item.y, ok: true},
-      ...others.map(o => ({label: o.y, ok: false})),
+      {label: shortY(item.y), ok: true},
+      ...others.map(o => ({label: shortY(o.y), ok: false})),
     ]);
   } else {
     // よみ→漢字：ダミーの漢字が、問題に出ているよみを持っていないようにする
@@ -195,6 +205,7 @@ function makeChoices(item){
     const others = pick(
       k => k.k !== item.k && !readingSet(k).has(shown) && !readingSet(k).has(item.r),
       k => k.k !== item.k,
+      k => k.k,
     );
     return shuffle([
       {label: item.k, ok: true},
